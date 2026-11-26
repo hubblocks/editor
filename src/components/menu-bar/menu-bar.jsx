@@ -1,3 +1,4 @@
+import {LANGUAGE_KEY} from '../../lib/detect-locale.js';
 import classNames from 'classnames';
 import {connect} from 'react-redux';
 import {compose} from 'redux';
@@ -209,6 +210,7 @@ class MenuBar extends React.Component {
     constructor (props) {
         super(props);
         bindAll(this, [
+            'handleHubBlocksLanguage',
             'handleClickSeeInside',
             'handleClickNew',
             'handleClickNewWindow',
@@ -436,6 +438,26 @@ class MenuBar extends React.Component {
             this.props.onRequestCloseAbout();
         };
     }
+    // HubBlocks: only Greek and English exist. The hub and measure blocks are loaded
+    // for one language when the page starts, so a change reloads the page.
+    handleHubBlocksLanguage (lang) {
+        if (String(this.props.intl.locale).startsWith(lang)) return;
+        if (this.props.projectChanged) {
+            const el = lang === 'el';
+            const message = el ?
+                'Η σελίδα θα φορτώσει ξανά για να αλλάξει η γλώσσα. Οι αλλαγές που δεν έχουν αποθηκευτεί θα χαθούν. Να συνεχίσω;' :
+                'The page will reload to change the language. Changes you have not saved will be lost. Continue?';
+            if (!window.confirm(message)) return; // eslint-disable-line no-alert
+        }
+        try {
+            localStorage.setItem(LANGUAGE_KEY, lang);
+        } catch (e) { /* ignore */ }
+        // the ?lang= parameter also makes the page choose the matching hub and measure blocks
+        const url = new URL(location.href);
+        url.searchParams.set('lang', lang);
+        location.assign(url.href);
+    }
+
     render () {
         const saveNowMessage = (
             <FormattedMessage
@@ -550,8 +572,8 @@ class MenuBar extends React.Component {
                                 </MenuBarMenu>
                             </MenuLabel>
                         </div>}
-                        {(this.props.canChangeTheme || this.props.canChangeLanguage) && (<SettingsMenu
-                            canChangeLanguage={this.props.canChangeLanguage}
+                        {(this.props.canChangeTheme) && (<SettingsMenu
+                            canChangeLanguage={false /* HubBlocks: language has its own button */}
                             canChangeTheme={this.props.canChangeTheme}
                             isRtl={this.props.isRtl}
                             // eslint-disable-next-line react/jsx-no-bind
@@ -901,6 +923,40 @@ class MenuBar extends React.Component {
                             </MenuLabel>
                         )}
 
+                        {/* HubBlocks: language switch (Greek and English only) */}
+                        <div
+                            className={styles.menuBarItem}
+                            role="group"
+                            aria-label={String(this.props.intl.locale).startsWith('el') ? 'Γλώσσα' : 'Language'}
+                            style={{display: 'flex', border: '2px solid #FFFFFF', borderRadius: '0.35rem', overflow: 'hidden', padding: 0}}
+                        >
+                            {[['el', 'Ελληνικά'], ['en', 'English']].map(([code, label]) => {
+                                const active = String(this.props.intl.locale).startsWith(code);
+                                return (
+                                    <button
+                                        key={code}
+                                        type="button"
+                                        lang={code}
+                                        aria-pressed={active}
+                                        // eslint-disable-next-line react/jsx-no-bind
+                                        onClick={() => this.handleHubBlocksLanguage(code)}
+                                        style={{
+                                            font: 'inherit',
+                                            fontWeight: 'bold',
+                                            padding: '0.3rem 0.7rem',
+                                            border: 0,
+                                            cursor: active ? 'default' : 'pointer',
+                                            whiteSpace: 'nowrap',
+                                            background: active ? '#FFFFFF' : 'transparent',
+                                            color: active ? '#006BB6' : '#FFFFFF'
+                                        }}
+                                    >
+                                        {label}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
                         {/* HubBlocks: Addons and Advanced live in the Settings menu; this is the activities link */}
                         <div className={styles.menuBarItem}>
                             <a
@@ -1084,6 +1140,7 @@ MenuBar.propTypes = {
     isShowingProject: PropTypes.bool,
     isTotallyNormal: PropTypes.bool,
     isUpdating: PropTypes.bool,
+    projectChanged: PropTypes.bool,
     locale: PropTypes.string.isRequired,
     loginMenuOpen: PropTypes.bool,
     mode1920: PropTypes.bool,
@@ -1157,6 +1214,7 @@ const mapStateToProps = (state, ownProps) => {
     return {
         authorUsername: state.scratchGui.tw.author.username,
         authorThumbnailUrl: state.scratchGui.tw.author.thumbnail,
+        projectChanged: state.scratchGui.projectChanged,
         projectId: state.scratchGui.projectState.projectId,
         aboutMenuOpen: aboutMenuOpen(state),
         accountMenuOpen: accountMenuOpen(state),
