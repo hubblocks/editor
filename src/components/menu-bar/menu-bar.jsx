@@ -923,40 +923,6 @@ class MenuBar extends React.Component {
                             </MenuLabel>
                         )}
 
-                        {/* HubBlocks: language switch (Greek and English only) */}
-                        <div
-                            className={styles.menuBarItem}
-                            role="group"
-                            aria-label={String(this.props.intl.locale).startsWith('el') ? 'Γλώσσα' : 'Language'}
-                            style={{display: 'flex', border: '2px solid #FFFFFF', borderRadius: '0.35rem', overflow: 'hidden', padding: 0}}
-                        >
-                            {[['el', 'Ελληνικά'], ['en', 'English']].map(([code, label]) => {
-                                const active = String(this.props.intl.locale).startsWith(code);
-                                return (
-                                    <button
-                                        key={code}
-                                        type="button"
-                                        lang={code}
-                                        aria-pressed={active}
-                                        // eslint-disable-next-line react/jsx-no-bind
-                                        onClick={() => this.handleHubBlocksLanguage(code)}
-                                        style={{
-                                            font: 'inherit',
-                                            fontWeight: 'bold',
-                                            padding: '0.3rem 0.7rem',
-                                            border: 0,
-                                            cursor: active ? 'default' : 'pointer',
-                                            whiteSpace: 'nowrap',
-                                            background: active ? '#FFFFFF' : 'transparent',
-                                            color: active ? '#006BB6' : '#FFFFFF'
-                                        }}
-                                    >
-                                        {label}
-                                    </button>
-                                );
-                            })}
-                        </div>
-
                         {/* HubBlocks: Addons and Advanced live in the Settings menu; this is the activities link */}
                         <div className={styles.menuBarItem}>
                             <a
@@ -1078,6 +1044,43 @@ class MenuBar extends React.Component {
                 </div>
 
                 <div className={styles.accountInfoGroup}>
+                    {/* HubBlocks: language switch (Greek and English only), same shape as Sample Activities */}
+                    <div
+                        className={styles.menuBarItem}
+                        role="group"
+                        aria-label={String(this.props.intl.locale).startsWith('el') ? 'Γλώσσα' : 'Language'}
+                        style={{display: 'flex', gap: '0.4rem'}}
+                    >
+                        {[['el', 'ΕΛ', 'Ελληνικά'], ['en', 'ENG', 'English']].map(([code, label, full]) => {
+                            const active = String(this.props.intl.locale).startsWith(code);
+                            return (
+                                <button
+                                    key={code}
+                                    type="button"
+                                    lang={code}
+                                    title={full}
+                                    aria-label={full}
+                                    aria-pressed={active}
+                                    // eslint-disable-next-line react/jsx-no-bind
+                                    onClick={() => this.handleHubBlocksLanguage(code)}
+                                    style={{
+                                        font: 'inherit',
+                                        fontWeight: 'bold',
+                                        minWidth: '3.2rem',
+                                        padding: '0.35rem 0.8rem',
+                                        borderRadius: '0.35rem',
+                                        whiteSpace: 'nowrap',
+                                        cursor: active ? 'default' : 'pointer',
+                                        background: active ? '#84C13E' : 'transparent',
+                                        color: '#FFFFFF',
+                                        border: active ? '2px solid #84C13E' : '2px solid rgba(255, 255, 255, 0.6)'
+                                    }}
+                                >
+                                    {label}
+                                </button>
+                            );
+                        })}
+                    </div>
                     {/* HubBlocks: κατάσταση σύνδεσης του hub (τη συμπληρώνει η κατηγορία Hub) */}
                     <div
                         className={styles.menuBarItem}
